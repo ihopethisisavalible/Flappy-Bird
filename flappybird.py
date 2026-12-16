@@ -105,7 +105,7 @@ class pipe(pygame.sprite.Sprite):
     def __init__(self, x, y, position):
         pygame.sprite.Sprite.__init__(self)
         self.image = pygame.image.load(Folder/"flappybirdpipe.png")
-        self.rect = self.image.get_rect(center=(x, y)).inflate(-2, -15)
+        self.rect = self.image.get_rect(center=(x, y)).inflate(-2, -14)
         #position 1 = top, -1 = bottom
         if position == 1:
             self.image = pygame.transform.flip(self.image, False, True)
