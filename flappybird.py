@@ -64,6 +64,7 @@ class Bird(pygame.sprite.Sprite):
     def update(self):
 
         if start == True:
+
             #gravity
             self.vel += 0.2
             if self.vel > 8:
@@ -71,28 +72,30 @@ class Bird(pygame.sprite.Sprite):
             if self.rect.bottom < ground_y:
                 self.rect.y += int(self.vel)
 
-        #jump
-        if pygame.mouse.get_pressed()[0] == 1 and self.clicked == False:
-            self.clicked = True
-            self.vel = -5
-        if pygame.mouse.get_pressed()[0] == 0:
-            self.clicked = False
+        if game_over == False:
+            #jump
+            if pygame.mouse.get_pressed()[0] == 1 and self.clicked == False:
+                self.clicked = True
+                self.vel = -5
+            if pygame.mouse.get_pressed()[0] == 0:
+                self.clicked = False
 
 
-        #flap animation
-        self.counter += 1
-        flap_cooldown = 6
+            #flap animation
+            self.counter += 1
+            flap_cooldown = 6
 
-        if self.counter > flap_cooldown:
-            self.counter = 0
-            self.index += 1
-            if self.index >= len(self.images):
-                self.index = 0
-        self.image = self.images[self.index]
+            if self.counter > flap_cooldown:
+                self.counter = 0
+                self.index += 1
+                if self.index >= len(self.images):
+                    self.index = 0
+            self.image = self.images[self.index]
 
+            
+            #rotate bird
+            self.image = pygame.transform.rotate(self.images[self.index], self.vel * -4)
         
-        #rotate bird
-        self.image = pygame.transform.rotate(self.images[self.index], self.vel * -4)
 
 
 #initialize bird
@@ -115,10 +118,17 @@ while run:
     bird_group.draw(screen)
     bird_group.update()
 
+    #check if bird has hit ground
+    if flappy.rect.bottom > ground_y:
+        game_over = True
+        start = False
+
     
     #ground
     screen.blit(ground, (ground_scroll, ground_y))
-    if start == True:
+
+    #scroll ground
+    if start == True and game_over == False:
         ground_scroll -= scroll_speed
         if abs(ground_scroll) > 40:
             ground_scroll = 0
@@ -127,7 +137,7 @@ while run:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             run = False
-        if event.type == pygame.MOUSEBUTTONDOWN and start == False:
+        if event.type == pygame.MOUSEBUTTONDOWN and start == False and game_over == False:
             start = True
     pygame.display.update()
 pygame.QUIT
