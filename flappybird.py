@@ -22,6 +22,7 @@ pygame.display.set_caption("Flappy Bird")
 #define variables
 start = False
 game_over = False
+pipe_gap = 80
 
 
 #set up ground
@@ -95,15 +96,33 @@ class Bird(pygame.sprite.Sprite):
             
             #rotate bird
             self.image = pygame.transform.rotate(self.images[self.index], self.vel * -4)
+
+#set up pipe
+class pipe(pygame.sprite.Sprite):
+    def __init__(self, x, y, position):
+        pygame.sprite.Sprite.__init__(self)
+        self.image = pygame.image.load(Folder/"flappybirdpipe.png")
+        self.rect = self.image.get_rect()
+        #position 1 = top, -1 = bottom
+        if position == 1:
+            self.image = pygame.transform.flip(self.image, False, True)
+            self.rect.bottomleft = [x, y - int(pipe_gap / 2)]
+        if position == -1:
+            self.rect.topleft = [x, y + int(pipe_gap / 2)]
         
 
 
-#initialize bird
+pipe_group = pygame.sprite.Group()
 bird_group = pygame.sprite.Group()
 
 flappy = Bird (100, int(screen_height / 2))
 
 bird_group.add(flappy)
+
+btm_pipe = pipe (300, int(screen_height / 2), -1)
+top_pipe = pipe (300, int(screen_height / 2), 1)
+pipe_group.add(btm_pipe)
+pipe_group.add(top_pipe)
 
 
 #game loop
@@ -117,6 +136,10 @@ while run:
     #bird
     bird_group.draw(screen)
     bird_group.update()
+
+    #pipe
+    pipe_group.draw(screen)
+    pipe_group.update()
 
     #check if bird has hit ground
     if flappy.rect.bottom > ground_y:
