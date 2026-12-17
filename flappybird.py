@@ -13,8 +13,8 @@ fps = 60
 
 
 #make screen
-screen_width = 594
-screen_height = 394
+screen_width = 600
+screen_height = 450
 
 screen = pygame.display.set_mode((screen_width, screen_height))
 pygame.display.set_caption("Flappy Bird")
@@ -23,9 +23,14 @@ pygame.display.set_caption("Flappy Bird")
 #define variables
 start = False
 game_over = False
-pipe_gap = 80
+pipe_gap = 90
 pipe_frequency = 1500 #ms
 last_pipe = pygame.time.get_ticks() - pipe_frequency
+score = 0
+pass_pipe = False
+font = pygame.font.SysFont("Comic sans", 50)
+white = (255, 255, 255)
+black = (0, 0, 0)
 
 
 #set up ground
@@ -45,6 +50,11 @@ bg = pygame.transform.scale(bg, (screen_width, ground_y))
 
 ground = pygame.image.load(Folder/ "flappybirdground.png")
 ground = pygame.transform.scale(ground, (screen_width + 20, ground_hight))
+
+
+def draw_text(text, font, text_col, x, y):
+    img = font.render(text, True, text_col)
+    screen.blit(img, (x, y))
 
 
 #set up bird
@@ -105,7 +115,7 @@ class pipe(pygame.sprite.Sprite):
     def __init__(self, x, y, position):
         pygame.sprite.Sprite.__init__(self)
         self.image = pygame.image.load(Folder/"flappybirdpipe.png")
-        self.rect = self.image.get_rect(center=(x, y)).inflate(-2, -14)
+        self.rect = self.image.get_rect(center=(x, y)).inflate(-4, -14)
         #position 1 = top, -1 = bot        self.rect = self.image.get_rect(center=(x, y)).inflate(-2, -15)
         if position == 1:
             self.image = pygame.transform.flip(self.image, False, True)
@@ -146,6 +156,21 @@ while run:
     pipe_group.draw(screen)
     pipe_group.update()
 
+    #check score
+    if len(pipe_group) > 0:
+        if bird_group.sprites()[0].rect.left > pipe_group.sprites()[0].rect.left\
+            and bird_group.sprites()[0].rect.right < pipe_group.sprites()[0].rect.right\
+            and pass_pipe == False:
+            pass_pipe = True
+        if pass_pipe == True:
+            if bird_group.sprites()[0].rect.left > pipe_group.sprites()[0].rect.right:
+                score += 1
+                pass_pipe = False
+
+
+    draw_text(str(score), font, black, int(screen_width / 2), 20)
+
+
     #check for collision
     if pygame.sprite.groupcollide(bird_group, pipe_group, False, False) or flappy.rect.top < 0:
         game_over = True
@@ -164,9 +189,9 @@ while run:
         #make pipes
         time_now = pygame.time.get_ticks()
         if time_now - last_pipe > pipe_frequency:
-            pipe_height = random.randint(-50, 50)
-            btm_pipe = pipe (screen_width, int(screen_height / 2) + pipe_height, -1)
-            top_pipe = pipe (screen_width, int(screen_height / 2) + pipe_height, 1)
+            pipe_height = random.randint(-60, 60)
+            btm_pipe = pipe (screen_width, int(screen_height / 2) + pipe_height - 40, -1)
+            top_pipe = pipe (screen_width, int(screen_height / 2) + pipe_height - 40, 1)
             pipe_group.add(btm_pipe)
             pipe_group.add(top_pipe)
             last_pipe = time_now
