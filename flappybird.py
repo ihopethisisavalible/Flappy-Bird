@@ -20,17 +20,24 @@ screen = pygame.display.set_mode((screen_width, screen_height))
 pygame.display.set_caption("Flappy Bird")
 
 
+
+
 #define variables
 start = False
 game_over = False
-pipe_gap = 90
+pipe_gap = 120
 pipe_frequency = 1500 #ms
 last_pipe = pygame.time.get_ticks() - pipe_frequency
 score = 0
 pass_pipe = False
-font = pygame.font.SysFont("Comic sans", 50)
+font = pygame.font.SysFont("Bauhaus 93", 50)
 white = (255, 255, 255)
 black = (0, 0, 0)
+game_over_sfx = pygame.mixer.Sound("gameover.mp3")
+sfx_played = False
+jump_sfx = pygame.mixer.Sound("jump.mp3")
+ding_sfx = pygame.mixer.Sound("ding.mp3")
+start_music = True
 
 
 #set up ground
@@ -51,10 +58,19 @@ bg = pygame.transform.scale(bg, (screen_width, ground_y))
 ground = pygame.image.load(Folder/ "flappybirdground.png")
 ground = pygame.transform.scale(ground, (screen_width + 20, ground_hight))
 
+button_img = pygame.image.load(Folder/"flappybirdrestart.png")
+
 
 def draw_text(text, font, text_col, x, y):
     img = font.render(text, True, text_col)
     screen.blit(img, (x, y))
+
+def reset_game():
+    pipe_group.empty()
+    flappy.rect.x = 100
+    flappy.rect.y = int(screen_height/ 2)
+    score = 0
+    return score
 
 
 #set up bird
@@ -77,6 +93,9 @@ class Bird(pygame.sprite.Sprite):
 
     def update(self):
 
+        if start == False:
+            self.vel = 0
+
         if start == True:
 
             #gravity
@@ -91,6 +110,7 @@ class Bird(pygame.sprite.Sprite):
             if pygame.mouse.get_pressed()[0] == 1 and self.clicked == False:
                 self.clicked = True
                 self.vel = -5
+                
             if pygame.mouse.get_pressed()[0] == 0:
                 self.clicked = False
 
@@ -129,6 +149,24 @@ class pipe(pygame.sprite.Sprite):
         if self.rect.right < 0:
             self.kill()
         
+class Button():
+    def __init__(self, x, y, image):
+        self.image = image
+        new_size = (int(image.get_width() * 0.6), int(image.get_height() * 0.6))
+        self.image = pygame.transform.scale(image, new_size)
+        self.rect = self.image.get_rect()
+        self.rect.center = (x, y)
+
+    def draw(self):
+        action = False
+        pos = pygame.mouse.get_pos()
+        if self.rect.collidepoint(pos):
+            if pygame.mouse.get_pressed()[0] == 1:
+                action = True
+
+        screen.blit(self.image, (self.rect.x, self.rect.y))
+
+        return action
 
 
 pipe_group = pygame.sprite.Group()
@@ -138,6 +176,7 @@ flappy = Bird (100, int(screen_height / 2))
 
 bird_group.add(flappy)
 
+button = Button(int(screen_width / 2), int(screen_height / 2 + 15), button_img)
 
 
 #game loop
@@ -147,6 +186,12 @@ while run:
 
     #backround
     screen.blit(bg, (0, 0))
+
+    if start_music == True:
+        pygame.mixer.music.load("background.mp3")
+        pygame.mixer.music.play(-1)
+        pygame.mixer.music.set_volume(0.3)
+        start_music = False
 
     #bird
     bird_group.draw(screen)
@@ -165,10 +210,11 @@ while run:
         if pass_pipe == True:
             if bird_group.sprites()[0].rect.left > pipe_group.sprites()[0].rect.right:
                 score += 1
+                ding_sfx.play()
                 pass_pipe = False
 
-
-    draw_text(str(score), font, black, int(screen_width / 2), 20)
+    if start == True or game_over == True:
+        draw_text(str(score), font, black, int(screen_width / 2) - 17, 20)
 
 
     #check for collision
@@ -186,6 +232,8 @@ while run:
 
     
     if start == True and game_over == False:
+
+       
         #make pipes
         time_now = pygame.time.get_ticks()
         if time_now - last_pipe > pipe_frequency:
@@ -201,6 +249,21 @@ while run:
         ground_scroll -= scroll_speed
         if abs(ground_scroll) > 40:
             ground_scroll = 0
+
+
+    #start message
+    if start == False and game_over == False:
+        draw_text("Click anywhere to start!", font, black, 20, 20)
+
+    if game_over == True:
+        if sfx_played == False:
+            game_over_sfx.play()
+            sfx_played = True
+    
+        if button.draw() == True:
+            game_over = False
+            sfx_played = False
+            score = reset_game()
 
     #start game and close game
     for event in pygame.event.get():
