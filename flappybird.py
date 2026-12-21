@@ -35,11 +35,6 @@ font = pygame.font.SysFont("Bauhaus 93", 50)
 white = (255, 255, 255)
 black = (0, 0, 0)
 yellow = (200, 200, 0)
-game_over_sfx = pygame.mixer.Sound("gameover.mp3")
-sfx_played = False
-jump_sfx = pygame.mixer.Sound("jump.mp3")
-ding_sfx = pygame.mixer.Sound("ding.mp3")
-click_sfx = pygame.mixer.Sound("click.mp3")
 start_music = True
 new_highscore = False
 Settings_open = False
@@ -56,8 +51,15 @@ scroll_speed = 2
 
 #get images
 from pathlib import Path
+import sys
 
-Folder = Path(__file__).parent
+if getattr(sys, "frozen", False):
+    base_dir = Path(sys.executable).parent
+else:
+    base_dir = Path(__file__).parent
+
+Folder = base_dir / "assets"
+
 bg = pygame.image.load(Folder/"flappybirdbg.png")
 bg = pygame.transform.scale(bg, (screen_width, ground_y))
 
@@ -81,6 +83,12 @@ settings_medium_img = pygame.transform.scale(settings_medium_img, new_size)
 settings_hard_img = pygame.image.load(Folder/"flappybirdhard.png")
 new_size = (int(settings_hard_img.get_width() * 1.5), int(settings_hard_img.get_height() * 1.5))
 settings_hard_img = pygame.transform.scale(settings_hard_img, new_size)
+
+game_over_sfx = pygame.mixer.Sound(str(Folder/"gameover.mp3"))
+sfx_played = False
+jump_sfx = pygame.mixer.Sound(str(Folder/"jump.mp3"))
+ding_sfx = pygame.mixer.Sound(str(Folder/"ding.mp3"))
+click_sfx = pygame.mixer.Sound(str(Folder/"click.mp3"))
 
 
 
@@ -216,7 +224,7 @@ while run:
     screen.blit(bg, (0, 0))
 
     if start_music == True:
-        pygame.mixer.music.load("background.mp3")
+        pygame.mixer.music.load(str(Folder/"background.mp3"))
         pygame.mixer.music.play(-1)
         pygame.mixer.music.set_volume(0.25)
         start_music = False
